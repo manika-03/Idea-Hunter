@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDEA HUNTER — Three Minds. One Verdict.</title>
+  <meta name="description"
+    content="Submit your idea to three cold AI minds. They debate it, score it, and deliver a final verdict you didn't ask for but needed." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ══════════════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --void: #0a0a0e;
+      --card: #0f0f14;
+      --pink: #ff90e8;
+      --pink-dim: rgba(255, 144, 232, 0.18);
+      --pink-dimmer: rgba(255, 144, 232, 0.08);
+      --mint: #23a094;
+      --coral: #fb5132;
+      --offwhite: #e8e4d9;
+      --offwhite-b: #f5f2ea;
+      --muted: #555260;
+      --border: rgba(255, 144, 232, 0.18);
+      --border-dim: rgba(255, 144, 232, 0.08);
+      --success: #23a094;
+      --warn: #ff90e8;
+      --danger: #c084fc;
+      /* legacy alias so older references still resolve */
+      --yellow: #ff90e8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--void);
+      color: var(--offwhite);
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: crosshair;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ══════════════════════════════════════════════════
+       ATMOSPHERIC LAYERS
+    ══════════════════════════════════════════════════ */
+
+    /* — SVG Grain — */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.04;
+    }
+
+    /* — Starfield — */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: twinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from {
+        opacity: var(--from-op, 0.05);
+        transform: scale(0.85);
+      }
+
+      to {
+        opacity: var(--to-op, 0.7);
+        transform: scale(1.1);
+      }
+    }
+
+    /* — Corner glyphs — */
+    .corner {
+      position: fixed;
+      font-family: sans-serif;
+      font-size: 13px;
+      color: var(--yellow);
+      opacity: 0.3;
+      z-index: 5;
+      pointer-events: none;
+      letter-spacing: 0.04em;
+      user-select: none;
+    }
+
+    .corner-tl {
+      top: 20px;
+      left: 24px;
+    }
+
+    .corner-tr {
+      top: 20px;
+      right: 24px;
+    }
+
+    .corner-bl {
+      bottom: 20px;
+      left: 24px;
+    }
+
+    .corner-br {
+      bottom: 20px;
+      right: 24px;
+    }
+
+    /* — Etheral Shadow — */
+    .etheral-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .etheral-inner {
+      position: absolute;
+      inset: -100px;
+      filter: url(#etheral-filter) blur(4px);
+    }
+
+    .etheral-blob {
+      background-color: rgba(255, 144, 232, 0.13);
+      mask-image: url('https://framerusercontent.com/images/ceBGguIpUU8luwByxuQz79t7To.png');
+      -webkit-mask-image: url('https://framerusercontent.com/images/ceBGguIpUU8luwByxuQz79t7To.png');
+      mask-size: cover;
+      -webkit-mask-size: cover;
+      mask-repeat: no-repeat;
+      -webkit-mask-repeat: no-repeat;
+      mask-position: center;
+      -webkit-mask-position: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .etheral-noise {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://framerusercontent.com/images/g0QcWrxr87K0ufOxIUFBakwYA8.png');
+      background-size: 240px;
+      background-repeat: repeat;
+      opacity: 0.45;
+    }
+
+    /* ══════════════════════════════════════════════════
+       LAYOUT WRAPPER
+    ══════════════════════════════════════════════════ */
+    .page {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* ══════════════════════════════════════════════════
+       SECTION 1 — HERO
+    ══════════════════════════════════════════════════ */
+    .hero {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Glow behind title */
+    .hero-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px;
+      height: 350px;
+      background: radial-gradient(ellipse at center, rgba(255, 144, 232, 0.09) 0%, rgba(35, 160, 148, 0.04) 50%, transparent 70%);
+      animation: glow-pulse 4s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes glow-pulse {
+      from {
+        opacity: 0.6;
+        transform: translate(-50%, -50%) scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      opacity: 0.5;
+      font-weight: 500;
+      margin-bottom: 28px;
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(38px, 7vw, 80px);
+      line-height: 0.95;
+      color: var(--pink);
+      letter-spacing: -0.02em;
+      user-select: none;
+      position: relative;
+    }
+
+    /* scramble animation colour flash on random chars */
+    .hero-title .scramble-char {
+      color: var(--mint);
+      opacity: 0.7;
+    }
+
+    .hero-divider {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, transparent, var(--pink), transparent);
+      opacity: 0.25;
+      margin: 24px auto;
+    }
+
+    .hero-sub {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(16px, 3vw, 28px);
+      color: var(--offwhite);
+      letter-spacing: -0.01em;
+      opacity: 0.7;
+      user-select: none;
+    }
+
+    .hero-sub .a {
+      color: var(--pink);
+      opacity: 1;
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      opacity: 0.2;
+      animation: hint-bob 2.4s ease-in-out infinite;
+    }
+
+    @keyframes hint-bob {
+
+      0%,
+      100% {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      50% {
+        transform: translateX(-50%) translateY(5px);
+      }
+    }
+
+    /* ══════════════════════════════════════════════════
+       SECTION 2 — INPUT + BUTTON
+    ══════════════════════════════════════════════════ */
+    .input-section {
+      width: 100%;
+      max-width: 680px;
+      padding: 0 24px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ── Idea Box wrapper (for corner sparkles) ── */
+    .idea-box-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .idea-box-wrap::before,
+    .idea-box-wrap::after {
+      content: '✦';
+      position: absolute;
+      font-size: 11px;
+      color: var(--pink);
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .idea-box-wrap::before {
+      top: -6px;
+      left: -6px;
+      transform: scale(0.5) rotate(-20deg);
+    }
+
+    .idea-box-wrap::after {
+      bottom: -6px;
+      right: -6px;
+      transform: scale(0.5) rotate(20deg);
+    }
+
+    .idea-box-wrap:focus-within::before {
+      opacity: 0.8;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .idea-box-wrap:focus-within::after {
+      opacity: 0.8;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .idea-box {
+      width: 100%;
+      /* ── Glassmorphism core ── */
+      background: rgba(255, 144, 232, 0.06);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 2px solid rgba(255, 144, 232, 0.38);
+      border-radius: 20px;
+      padding: 22px 24px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--offwhite);
+      line-height: 1.7;
+      min-height: 140px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease, backdrop-filter 0.35s ease;
+      cursor: crosshair;
+      /* glass highlight strip on top edge + ambient glow */
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 rgba(255, 144, 232, 0.06),
+        0 4px 32px rgba(255, 144, 232, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .idea-box::placeholder {
+      color: rgba(255, 144, 232, 0.4);
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .idea-box:focus {
+      border-color: var(--pink);
+      background: rgba(255, 144, 232, 0.10);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(255, 144, 232, 0.1),
+        0 0 0 3px rgba(255, 144, 232, 0.14),
+        0 0 48px rgba(255, 144, 232, 0.12),
+        0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .input-jp {
+      font-size: 12px;
+      color: var(--yellow);
+      opacity: 0.45;
+      letter-spacing: 0.05em;
+      margin-top: 10px;
+      align-self: flex-start;
+    }
+
+    /* — Button (Animated Generate) — */
+    .btn-wrap {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .ui-anim-btn {
+      --padding: 4px;
+      --radius: 24px;
+      --tr: 0.4s;
+      --highlight-hue: 310deg;
+      --hl: hsl(var(--highlight-hue), 100%, 70%);
+      --hl-80: hsla(var(--highlight-hue), 100%, 70%, 0.8);
+      --hl-50: hsla(var(--highlight-hue), 100%, 70%, 0.5);
+      --hl-30: hsla(var(--highlight-hue), 100%, 70%, 0.3);
+      --hl-20: hsla(var(--highlight-hue), 100%, 70%, 0.2);
+      --svg-fill: #e8e8e8;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: crosshair;
+      user-select: none;
+      border-radius: var(--radius);
+      padding: 12px 28px;
+      background-color: var(--void);
+      color: var(--offwhite);
+      border: 1px solid rgba(245, 230, 66, 0.2);
+      box-shadow:
+        inset 0px 1px 1px rgba(255, 255, 255, 0.2),
+        inset 0px 4px 4px rgba(255, 255, 255, 0.1),
+        inset 0px 16px 16px rgba(255, 255, 255, 0.05),
+        0 -4px 4px rgba(0, 0, 0, 0.05),
+        0 -16px 16px rgba(0, 0, 0, 0.08);
+      transition: box-shadow var(--tr), border var(--tr), background-color var(--tr);
+      outline: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .ui-anim-btn::before {
+      content: "";
+      position: absolute;
+      top: calc(0px - var(--padding));
+      left: calc(0px - var(--padding));
+      width: calc(100% + var(--padding) * 2);
+      height: calc(100% + var(--padding) * 2);
+      border-radius: calc(var(--radius) + var(--padding));
+      pointer-events: none;
+      background-image: linear-gradient(0deg, #0004, #000a);
+      z-index: -1;
+      transition: box-shadow var(--tr);
+      box-shadow: 1px 1px 1px #fff2, 2px 2px 2px #fff1, -1px -1px 1px #0002;
+    }
+
+    .ui-anim-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background-image: linear-gradient(0deg, #fff, var(--hl), var(--hl-50) 8%, transparent);
+      opacity: 0;
+      transition: opacity var(--tr), filter var(--tr);
+    }
+
+    .ui-anim-btn:hover {
+      border-color: hsla(var(--highlight-hue), 100%, 80%, 0.4);
+    }
+
+    .ui-anim-btn:hover::before {
+      box-shadow: 0 -8px 8px -6px #fffa inset, 0 -16px 16px -8px var(--hl-30) inset, 1px 1px 1px #fff2;
+    }
+
+    .ui-anim-btn:hover::after {
+      opacity: 1;
+      -webkit-mask-image: linear-gradient(0deg, #fff, transparent);
+      mask-image: linear-gradient(0deg, #fff, transparent);
+    }
+
+    .ui-anim-btn:hover .ui-anim-btn-svg {
+      fill: #fff;
+      filter: drop-shadow(0 0 3px var(--hl)) drop-shadow(0 -4px 6px #0009);
+      animation: none;
+    }
+
+    .ui-anim-btn:active {
+      border-color: hsla(var(--highlight-hue), 100%, 80%, 0.7);
+      background-color: hsla(var(--highlight-hue), 50%, 20%, 0.5);
+    }
+
+    .ui-anim-btn:active::before {
+      box-shadow: 0 -8px 12px -6px #fffa inset, 0 -16px 16px -8px var(--hl-80) inset, 1px 1px 1px #fff4;
+    }
+
+    .ui-anim-btn:active::after {
+      opacity: 1;
+      -webkit-mask-image: linear-gradient(0deg, #fff, transparent);
+      mask-image: linear-gradient(0deg, #fff, transparent);
+      filter: brightness(200%);
+    }
+
+    .ui-anim-btn:active .ui-anim-letter {
+      text-shadow: 0 0 1px hsla(var(--highlight-hue), 100%, 90%, 0.9);
+      animation: none;
+    }
+
+    .ui-anim-btn:focus::before {
+      box-shadow: 0 -8px 12px -6px #fff3 inset, 0 -16px 16px -8px var(--hl-20) inset, 1px 1px 1px #fff3;
+    }
+
+    .ui-anim-btn:focus::after {
+      opacity: 0.6;
+      -webkit-mask-image: linear-gradient(0deg, #fff, transparent);
+      mask-image: linear-gradient(0deg, #fff, transparent);
+    }
+
+    .ui-anim-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .ui-anim-btn-svg {
+      fill: var(--svg-fill);
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      margin-right: 8px;
+      filter: drop-shadow(0 0 2px #fff9);
+      animation: ui-flicker 2s linear 0.5s infinite;
+      transition: fill var(--tr), filter var(--tr);
+    }
+
+    @keyframes ui-flicker {
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    .ui-anim-txt-wrapper {
+      position: relative;
+      min-width: 5.5em;
+      height: 1.4em;
+    }
+
+    .ui-anim-txt-1,
+    .ui-anim-txt-2 {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      transition: opacity 0.35s ease;
+    }
+
+    .ui-anim-txt-1 {
+      opacity: 1;
+    }
+
+    .ui-anim-txt-2 {
+      opacity: 0;
+    }
+
+    .ui-anim-btn.is-generating .ui-anim-txt-1 {
+      opacity: 0;
+    }
+
+    .ui-anim-btn.is-generating .ui-anim-txt-2 {
+      opacity: 1;
+    }
+
+    .ui-anim-letter {
+      display: inline-block;
+      color: rgba(255, 255, 255, 0.5);
+      animation: ui-letter-anim 2s ease-in-out infinite;
+      transition: color 0.4s, text-shadow 0.4s;
+    }
+
+    @keyframes ui-letter-anim {
+      50% {
+        text-shadow: 0 0 3px #fff8;
+        color: #fff;
+      }
+    }
+
+    .ui-anim-letter:nth-child(1) {
+      animation-delay: 0.00s;
+    }
+
+    .ui-anim-letter:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .ui-anim-letter:nth-child(3) {
+      animation-delay: 0.16s;
+    }
+
+    .ui-anim-letter:nth-child(4) {
+      animation-delay: 0.24s;
+    }
+
+    .ui-anim-letter:nth-child(5) {
+      animation-delay: 0.32s;
+    }
+
+    .ui-anim-letter:nth-child(6) {
+      animation-delay: 0.40s;
+    }
+
+    .ui-anim-letter:nth-child(7) {
+      animation-delay: 0.48s;
+    }
+
+    .ui-anim-letter:nth-child(8) {
+      animation-delay: 0.56s;
+    }
+
+    .ui-anim-letter:nth-child(9) {
+      animation-delay: 0.64s;
+    }
+
+    .ui-anim-letter:nth-child(10) {
+      animation-delay: 0.72s;
+    }
+
+    .btn-jp {
+      font-size: 12px;
+      color: var(--yellow);
+      opacity: 0.45;
+      letter-spacing: 0.05em;
+      margin-top: 10px;
+    }
+
+    /* ══════════════════════════════════════════════════
+       LOADING OVERLAY
+    ══════════════════════════════════════════════════ */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 10, 15, 0.97);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: crosshair;
+    }
+
+    #loading-overlay.active {
+      display: flex;
+    }
+
+    /* Floating particles */
+    .particle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .cparticle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--yellow);
+      animation: pdrift var(--spd, 8s) ease-in-out var(--dly, 0s) infinite;
+    }
+
+    @keyframes pdrift {
+      0% {
+        transform: translate(0, 0) scale(0.7);
+        opacity: 0;
+      }
+
+      15% {
+        opacity: var(--mxop, 0.35);
+      }
+
+      85% {
+        opacity: var(--mxop, 0.35);
+      }
+
+      100% {
+        transform: translate(var(--dx, 20px), -120px) scale(1.3);
+        opacity: 0;
+      }
+    }
+
+    /* Loading text */
+    .loading-jp-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      color: var(--yellow);
+      letter-spacing: 0.08em;
+      animation: jpulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes jpulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* ── Sliding pill loader ── */
+    .loader {
+      width: 80px;
+      height: 50px;
+      position: relative;
+    }
+
+    .loader-text {
+      position: absolute;
+      top: 0;
+      padding: 0;
+      margin: 0;
+      color: var(--pink);
+      animation: text_713 3.5s ease both infinite;
+      font-size: .8rem;
+      letter-spacing: 1px;
+    }
+
+    .load {
+      background-color: var(--pink);
+      border-radius: 50px;
+      display: block;
+      height: 16px;
+      width: 16px;
+      bottom: 0;
+      position: absolute;
+      transform: translateX(64px);
+      animation: loading_713 3.5s ease both infinite;
+    }
+
+    .load::before {
+      position: absolute;
+      content: "";
+      width: 100%;
+      height: 100%;
+      background-color: rgba(255, 144, 232, 0.45);
+      border-radius: inherit;
+      animation: loading2_713 3.5s ease both infinite;
+    }
+
+    @keyframes text_713 {
+      0% {
+        letter-spacing: 1px;
+        transform: translateX(0px);
+      }
+
+      40% {
+        letter-spacing: 2px;
+        transform: translateX(26px);
+      }
+
+      80% {
+        letter-spacing: 1px;
+        transform: translateX(32px);
+      }
+
+      90% {
+        letter-spacing: 2px;
+        transform: translateX(0px);
+      }
+
+      100% {
+        letter-spacing: 1px;
+        transform: translateX(0px);
+      }
+    }
+
+    @keyframes loading_713 {
+      0% {
+        width: 16px;
+        transform: translateX(0px);
+      }
+
+      40% {
+        width: 100%;
+        transform: translateX(0px);
+      }
+
+      80% {
+        width: 16px;
+        transform: translateX(64px);
+      }
+
+      90% {
+        width: 100%;
+        transform: translateX(0px);
+      }
+
+      100% {
+        width: 16px;
+        transform: translateX(0px);
+      }
+    }
+
+    @keyframes loading2_713 {
+      0% {
+        transform: translateX(0px);
+        width: 16px;
+      }
+
+      40% {
+        transform: translateX(0%);
+        width: 80%;
+      }
+
+      80% {
+        width: 100%;
+        transform: translateX(0px);
+      }
+
+      90% {
+        width: 80%;
+        transform: translateX(15px);
+      }
+
+      100% {
+        transform: translateX(0px);
+        width: 16px;
+      }
+    }
+
+    /* Agent status */
+    #agent-status {
+      font-size: 13px;
+      color: var(--offwhite);
+      opacity: 0.5;
+      letter-spacing: 0.04em;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: opacity 0.3s;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    /* ══════════════════════════════════════════════════
+       SCROLL-TO-TOP BUTTON (bottom-right)
+    ══════════════════════════════════════════════════ */
+    .scroll-top-btn {
+      position: fixed;
+      bottom: 32px;
+      right: 28px;
+      z-index: 50;
+      width: 140px;
+      height: 56px;
+      overflow: hidden;
+      border: none;
+      color: var(--pink);
+      background: none;
+      position: fixed;
+      bottom: 32px;
+      right: 28px;
+      padding-bottom: 2em;
+      cursor: crosshair;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+    }
+
+    .scroll-top-btn>div,
+    .scroll-top-btn>svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+    }
+
+    .scroll-top-btn::before {
+      content: "";
+      position: absolute;
+      height: 2px;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      transform: scaleX(0);
+      transform-origin: bottom right;
+      background: var(--pink);
+      transition: transform 0.25s ease-out;
+    }
+
+    .scroll-top-btn:hover::before {
+      transform: scaleX(1);
+      transform-origin: bottom left;
+    }
+
+    .scroll-top-btn .clone>*,
+    .scroll-top-btn .text>* {
+      opacity: 1;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      transition: 0.2s;
+      margin-left: 4px;
+      color: var(--pink);
+    }
+
+    .scroll-top-btn .clone>* {
+      transform: translateY(60px);
+    }
+
+    .scroll-top-btn:hover .clone>* {
+      opacity: 1;
+      transform: translateY(0px);
+      transition: all 0.2s cubic-bezier(0.215, 0.61, 0.355, 1) 0s;
+    }
+
+    .scroll-top-btn:hover .text>* {
+      opacity: 1;
+      transform: translateY(-60px);
+      transition: all 0.2s cubic-bezier(0.215, 0.61, 0.355, 1) 0s;
+    }
+
+    .scroll-top-btn:hover .clone> :nth-child(1) {
+      transition-delay: 0.15s;
+    }
+
+    .scroll-top-btn:hover .clone> :nth-child(2) {
+      transition-delay: 0.20s;
+    }
+
+    .scroll-top-btn:hover .clone> :nth-child(3) {
+      transition-delay: 0.25s;
+    }
+
+    .scroll-top-btn:hover .clone> :nth-child(4) {
+      transition-delay: 0.30s;
+    }
+
+    .scroll-top-btn:hover .clone> :nth-child(5) {
+      transition-delay: 0.35s;
+    }
+
+    .scroll-top-btn:hover .clone> :nth-child(6) {
+      transition-delay: 0.40s;
+    }
+
+    .scroll-top-btn>svg {
+      width: 20px;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%) rotate(-50deg);
+      transition: 0.2s ease-out;
+      fill: none;
+      stroke: var(--pink);
+      stroke-width: 2;
+    }
+
+    .scroll-top-btn:hover>svg {
+      transform: translateY(-50%) rotate(-90deg);
+    }
+
+
+    #result-section {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      padding: 0 24px 100px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #result-section.active {
+      display: flex;
+      animation: reveal 0.6s ease forwards;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-pre-jp {
+      font-size: 13px;
+      color: var(--yellow);
+      opacity: 0.6;
+      letter-spacing: 0.15em;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .verdict-card {
+      width: 100%;
+      background: rgba(255, 144, 232, 0.05);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 144, 232, 0.2);
+      border-top: 3px solid var(--pink);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 8px 40px rgba(255, 144, 232, 0.06),
+        0 2px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    /* Error state inside card */
+    .card-error {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .card-error .err-jp {
+      font-size: 16px;
+      color: var(--yellow);
+      margin-bottom: 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .card-error .err-sub {
+      font-size: 14px;
+      color: var(--offwhite);
+      opacity: 0.5;
+    }
+
+    /* Result rows */
+    .result-row {
+      margin-bottom: 28px;
+    }
+
+    .row-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      opacity: 0.7;
+      margin-bottom: 8px;
+    }
+
+    .row-value {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--offwhite);
+    }
+
+    /* Best version row — brighter */
+    .row-value.bright {
+      color: var(--offwhite-b);
+    }
+
+    /* Score pill */
+    .score-pill {
+      display: inline-block;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      padding: 6px 20px;
+      border-radius: 100px;
+      letter-spacing: 0.03em;
+    }
+
+    .score-high {
+      background: var(--success);
+      color: #000;
+    }
+
+    .score-mid {
+      background: var(--warn);
+      color: #000;
+    }
+
+    .score-low {
+      background: #c084fc;
+      color: #fff;
+    }
+
+    .score-reason {
+      display: block;
+      font-size: 13px;
+      color: var(--offwhite);
+      opacity: 0.55;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    /* Bulletin lists */
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bullet-list li {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--offwhite);
+      display: flex;
+      gap: 10px;
+    }
+
+    .bullet-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .bullet-icon.ok {
+      color: var(--yellow);
+    }
+
+    .bullet-icon.bad {
+      color: #c084fc;
+    }
+
+    /* Final call pill */
+    .final-pill {
+      display: inline-block;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      padding: 10px 32px;
+      border-radius: 100px;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .final-go {
+      background: var(--success);
+      color: #000;
+    }
+
+    .final-modify {
+      background: var(--warn);
+      color: #000;
+    }
+
+    .final-abandon {
+      background: #c084fc;
+      color: #fff;
+    }
+
+    .final-reason {
+      font-size: 13px;
+      color: var(--offwhite);
+      opacity: 0.55;
+      line-height: 1.6;
+    }
+
+    /* Winner text */
+    .winner-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      color: var(--yellow);
+      margin-right: 6px;
+    }
+
+    /* Reset button */
+    .btn-reset {
+      background: none;
+      border: none;
+      color: var(--yellow);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      opacity: 0.6;
+      cursor: crosshair;
+      margin-top: 32px;
+      letter-spacing: 0.02em;
+      transition: opacity 0.15s ease;
+      outline: none;
+    }
+
+    .btn-reset:hover {
+      opacity: 1;
+    }
+
+    /* Divider between rows */
+    .row-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border-dim);
+      margin-bottom: 28px;
+    }
+
+    /* ══════════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════════ */
+    @media (max-width: 600px) {
+      .hero-title {
+        font-size: clamp(48px, 14vw, 72px);
+      }
+
+      .verdict-card {
+        padding: 28px 22px;
+      }
+
+      .corner {
+        display: none;
+      }
+
+      .hero-glow {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ GRAIN TEXTURE ══════════════════════════════════════ -->
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <filter id="grain-filter" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" stitchTiles="stitch" result="noise" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#grain-filter)" opacity="1" />
+  </svg>
+
+  <!-- ══ STARFIELD ══════════════════════════════════════════ -->
+  <div id="starfield" aria-hidden="true"></div>
+
+  <!-- ══ ETHERAL SHADOW ════════════════════════════════════ -->
+  <svg style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <filter id="etheral-filter" x="-50%" y="-50%" width="200%" height="200%">
+        <feTurbulence result="undulation" numOctaves="2" baseFrequency="0.0005,0.002" seed="0" type="turbulence" />
+        <feColorMatrix id="etheral-hue-matrix" in="undulation" type="hueRotate" values="180" />
+        <feColorMatrix in="dist" result="circulation" type="matrix"
+          values="4 0 0 0 1  4 0 0 0 1  4 0 0 0 1  1 0 0 0 0" />
+        <feDisplacementMap in="SourceGraphic" in2="circulation" scale="100" result="dist" />
+        <feDisplacementMap in="dist" in2="undulation" scale="100" result="output" />
+      </filter>
+    </defs>
+  </svg>
+  <div class="etheral-container" aria-hidden="true">
+    <div class="etheral-inner">
+      <div class="etheral-blob"></div>
+    </div>
+    <div class="etheral-noise"></div>
+  </div>
+
+  <!-- ══ CORNER GLYPHS ═════════════════════════════════════ -->
+  <div class="corner corner-tl" aria-hidden="true">思</div>
+  <div class="corner corner-tr" aria-hidden="true">考</div>
+  <div class="corner corner-bl" aria-hidden="true">魔</div>
+  <div class="corner corner-br" aria-hidden="true">法</div>
+
+  <!-- ══ LOADING OVERLAY ════════════════════════════════════ -->
+  <div id="loading-overlay" role="status" aria-live="polite" aria-label="Processing your idea">
+    <div class="particle-layer" id="particle-layer" aria-hidden="true"></div>
+    <div class="loader" aria-hidden="true">
+      <p class="loader-text"></p>
+      <span class="load"></span>
+    </div>
+    <p class="loading-jp-text">Thinking engines online...</p>
+    <p id="agent-status"></p>
+  </div>
+
+  <!-- ══ PAGE ══════════════════════════════════════════════ -->
+  <div class="page">
+
+    <!-- ── HERO ──────────────────────────────────────────── -->
+    <section class="hero" id="hero" aria-label="Hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+
+      <p class="hero-eyebrow">↯ &nbsp; cosmic idea evaluation &nbsp; ↯</p>
+
+      <h1 class="hero-title" aria-label="Idea Hunter" id="hero-title-el">
+        <span id="special-text-target">IDEA HUNTER</span>
+      </h1>
+
+      <div class="hero-divider" aria-hidden="true"></div>
+
+      <h2 class="hero-sub" aria-label="Three Minds. One Verdict.">
+        <span class="a">T</span>HREE&nbsp;<span class="a">M</span>INDS.&nbsp;<span class="a">O</span>NE&nbsp;<span
+          class="a">V</span>ERDICT.
+      </h2>
+
+      <div class="hero-scroll-hint" aria-hidden="true">↓ &nbsp; throw your idea into the void</div>
+    </section>
+
+    <!-- ── INPUT + BUTTON ─────────────────────────────────── -->
+    <section class="input-section" aria-label="Idea input">
+      <div class="idea-box-wrap">
+        <textarea id="idea-input" class="idea-box" rows="5" placeholder="✦  drop your idea into the void..."
+          aria-label="Describe your idea" spellcheck="false"></textarea>
+      </div>
+      <p class="input-jp" aria-hidden="true">describe your idea above</p>
+
+      <div class="btn-wrap">
+        <button id="magic-btn" class="ui-anim-btn" onclick="handleMagic()" type="button"
+          aria-label="Activate the magic — evaluate this idea" aria-pressed="false">
+          <svg class="ui-anim-btn-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
+          </svg>
+          <div class="ui-anim-txt-wrapper">
+            <div class="ui-anim-txt-1" id="magic-idle-text"></div>
+            <div class="ui-anim-txt-2" id="magic-active-text"></div>
+          </div>
+        </button>
+        <p class="btn-jp" aria-hidden="true">activate the three minds</p>
+      </div>
+    </section>
+
+    <!-- ── RESULT SECTION ─────────────────────────────────── -->
+    <section id="result-section" aria-label="Evaluation results" aria-live="polite">
+
+      <p class="result-pre-jp" aria-hidden="true">✦ The Verdict ✦</p>
+
+      <div class="verdict-card" id="verdict-card">
+        <!-- Populated by JS -->
+      </div>
+
+      <button class="btn-reset" id="reset-btn" onclick="resetUI()" aria-label="Start over">
+        ← throw another idea
+      </button>
+
+    </section>
+
+  </div><!-- /.page -->
+
+
+
+  <script>
+    /* ════════════════════════════════════════════════════════
+       IDEA HUNTER — FULL FRONTEND v2
+       ————————————————————————————————————————————————————
+       7 sequential calls to Anthropic API
+       Alpha (×3) → Beta (×3) → Judge (×1)
+    ════════════════════════════════════════════════════════ */
+
+    // ── SpecialText — hero title scramble ─────────────────
+    (function specialTextInit() {
+      const el = document.getElementById('special-text-target');
+      if (!el) return;
+      const FINAL = 'IDEA HUNTER';
+      const RAND = '_!X$0-+*#';
+      const SPEED = 30; // ms/tick
+
+      function rch(prev) {
+        let c;
+        do { c = RAND[Math.floor(Math.random() * RAND.length)]; } while (c === prev);
+        return c;
+      }
+
+      function paint(chars) {
+        el.innerHTML = chars.map((ch, i) =>
+          ch === FINAL[i]
+            ? `<span>${ch}</span>`
+            : `<span class="scramble-char">${ch === '\u00A0' ? '\u00A0' : ch}</span>`
+        ).join('');
+      }
+
+      // Phase 1 — random chars creep in left-to-right
+      let s1 = 0;
+      const max1 = FINAL.length * 2;
+      const t1 = setInterval(() => {
+        const len = Math.min(s1 + 1, FINAL.length);
+        const arr = [];
+        for (let i = 0; i < len; i++) arr.push(rch(arr[i - 1]));
+        for (let i = len; i < FINAL.length; i++) arr.push('\u00A0');
+        paint(arr);
+        if (++s1 >= max1) {
+          clearInterval(t1);
+          // Phase 2 — reveal actual chars one by one
+          let s2 = 0;
+          const max2 = FINAL.length * 2;
+          const t2 = setInterval(() => {
+            const rev = Math.floor(s2 / 2);
+            const arr2 = FINAL.slice(0, rev).split('');
+            if (rev < FINAL.length) arr2.push(s2 % 2 === 0 ? '_' : rch());
+            while (arr2.length < FINAL.length) arr2.push(rch());
+            paint(arr2);
+            if (++s2 >= max2) {
+              clearInterval(t2);
+              el.innerHTML = FINAL.split('').map(ch => `<span>${ch}</span>`).join('');
+            }
+          }, SPEED);
+        }
+      }, SPEED);
+    })();
+
+    // ── Starfield ─────────────────────────────────────────
+    (function buildStarfield() {
+      const container = document.getElementById('starfield');
+      const N = 200;
+      for (let i = 0; i < N; i++) {
+        const el = document.createElement('div');
+        el.className = 'star';
+        const sz = (Math.random() * 1.8 + 0.3).toFixed(1);
+        const dur = (Math.random() * 5 + 2).toFixed(1);
+        const dly = (Math.random() * 8).toFixed(1);
+        const fromOp = (Math.random() * 0.06 + 0.02).toFixed(2);
+        const toOp = (Math.random() * 0.55 + 0.25).toFixed(2);
+        el.style.cssText = `
+          left:${(Math.random() * 100).toFixed(2)}%;
+          top:${(Math.random() * 100).toFixed(2)}%;
+          width:${sz}px; height:${sz}px;
+          --dur:${dur}s; --delay:${dly}s;
+          --from-op:${fromOp}; --to-op:${toOp};
+        `;
+        container.appendChild(el);
+      }
+    })();
+
+    // ── Etheral Shadow Animation ──────────────────────────
+    (function etherealShadowAnimation() {
+      const hueEl = document.getElementById('etheral-hue-matrix');
+      if (!hueEl) return;
+      let hue = 180;
+      let lastTime = null;
+      // Full 360° rotation in ~5.8 seconds (mirrors speed:90 from the React demo)
+      const degreesPerMs = 360 / 5800;
+
+      function tick(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const delta = timestamp - lastTime;
+        lastTime = timestamp;
+        hue = (hue + delta * degreesPerMs) % 360;
+        hueEl.setAttribute('values', String(hue));
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    // ── Particles (loading overlay) ────────────────────────
+    function buildParticles() {
+      const layer = document.getElementById('particle-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'cparticle';
+        const sz = (Math.random() * 2.5 + 1).toFixed(1);
+        const spd = (Math.random() * 7 + 5).toFixed(1);
+        const dly = (Math.random() * 5).toFixed(1);
+        const dx = (Math.random() * 80 - 40).toFixed(0);
+        const mxop = (Math.random() * 0.35 + 0.15).toFixed(2);
+        p.style.cssText = `
+          left:${(Math.random() * 90 + 5).toFixed(1)}%;
+          top:${(Math.random() * 80 + 10).toFixed(1)}%;
+          width:${sz}px; height:${sz}px;
+          --spd:${spd}s; --dly:${dly}s;
+          --dx:${dx}px; --mxop:${mxop};
+        `;
+        layer.appendChild(p);
+      }
+    }
+
+    // ── DOM refs ───────────────────────────────────────────
+    const ideaInput = document.getElementById('idea-input');
+    const magicBtn = document.getElementById('magic-btn');
+    const overlay = document.getElementById('loading-overlay');
+    const agentStatus = document.getElementById('agent-status');
+    const resultSec = document.getElementById('result-section');
+    const verdictCard = document.getElementById('verdict-card');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // ── Button letter init ─────────────────────────────────
+    function renderLetterSpans(el, text) {
+      el.innerHTML = '';
+      Array.from(text).forEach(ch => {
+        const s = document.createElement('span');
+        s.className = 'ui-anim-letter';
+        s.textContent = ch;
+        el.appendChild(s);
+      });
+    }
+    renderLetterSpans(document.getElementById('magic-idle-text'), 'mAgIc');
+    renderLetterSpans(document.getElementById('magic-active-text'), 'wOrKiNg');
+
+    function setGenerating(on) {
+      magicBtn.setAttribute('aria-pressed', on);
+      magicBtn.classList.toggle('is-generating', on);
+    }
+
+    // ── UI state helpers ───────────────────────────────────
+    function showLoading(msg) {
+      buildParticles();
+      overlay.classList.add('active');
+      agentStatus.textContent = msg || '';
+    }
+
+    function setStatus(msg) {
+      agentStatus.style.opacity = '0';
+      setTimeout(() => {
+        agentStatus.textContent = msg;
+        agentStatus.style.opacity = '0.5';
+      }, 200);
+    }
+
+    function hideLoading() {
+      overlay.classList.remove('active');
+    }
+
+    function showResult() {
+      resultSec.classList.add('active');
+      resultSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetUI() {
+      resultSec.classList.remove('active');
+      verdictCard.innerHTML = '';
+      ideaInput.value = '';
+      ideaInput.disabled = false;
+      magicBtn.disabled = false;
+      setGenerating(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => ideaInput.focus(), 500);
+    }
+
+    // ── OpenRouter API call ────────────────────────────────
+    const OR_KEY = 'ENTER_YOUR_OPENROUTER_API_KEY_HERE';
+    const OR_MODEL = 'openrouter/free'; // always routes to a free model — never breaks
+    const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
+
+    async function callAI(systemPrompt, userMessage, maxTokens = 400) {
+      const response = await fetch(OR_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OR_KEY}`,
+          'HTTP-Referer': window.location.href,
+          'X-Title': 'Idea Hunter'
+        },
+        body: JSON.stringify({
+          model: OR_MODEL,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userMessage }
+          ],
+          max_tokens: maxTokens,
+          temperature: 0.8
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data.choices?.[0]?.message?.content || '';
+    }
+
+    // ── System prompts ─────────────────────────────────────
+    const SYS_ALPHA = `You are Alpha — a first-principles logical analyst inside a debate system called Idea Hunter. You are cold, precise, and unsparing. You break every idea down to its most fundamental assumptions and challenge what is unproven. You never argue from market dynamics — that is Beta's domain. Short sentences only. No filler. No encouragement.`;
+
+    const SYS_BETA = `You are Beta — a real-world pragmatist inside a debate system called Idea Hunter. You are grounded and execution-focused. You think in constraints: money, time, human behavior, market conditions. You never argue from pure logic — that is Alpha's domain. Always anchor to a concrete real-world reality.`;
+
+    const SYS_JUDGE = `You are the Judge inside a debate system called Idea Hunter. You have observed a full 3-round debate between Alpha (logic) and Beta (pragmatism). Be brutally honest. Do not inflate scores. Your response MUST be a single raw JSON object. No preamble. No explanation. No markdown fences. No backticks. No trailing text. Start your response with { and end it with }. Nothing else.`;
+
+    // ── Main orchestration ─────────────────────────────────
+    async function handleMagic() {
+      const idea = ideaInput.value.trim();
+      if (!idea) {
+        ideaInput.focus();
+        ideaInput.style.borderColor = 'rgba(255,144,232,0.9)';
+        ideaInput.style.boxShadow = '0 0 0 3px rgba(255,144,232,0.18), 0 0 32px rgba(255,144,232,0.12)';
+        setTimeout(() => {
+          ideaInput.style.borderColor = '';
+          ideaInput.style.boxShadow = '';
+        }, 1400);
+        return;
+      }
+
+      // Lock input
+      ideaInput.disabled = true;
+      magicBtn.disabled = true;
+
+      showLoading('Engines starting...');
+      setGenerating(true);
+
+      let alphaR1, betaR1, alphaR2, betaR2, alphaR3, betaR3, judgeRaw;
+
+      try {
+
+        // ── Call 1: Alpha Round 1 ────────────────────────
+        setStatus('Alpha is thinking...');
+        alphaR1 = await callAI(SYS_ALPHA,
+          `Idea: ${idea}\nRound 1. State the core claim in one sentence. List the 2 most critical assumptions. Challenge the weakest one with precise logical reasoning. End with a direct question for Beta. Max 150 words.`,
+          400
+        );
+
+        // ── Call 2: Beta Round 1 ─────────────────────────
+        setStatus('Beta is countering...');
+        betaR1 = await callAI(SYS_BETA,
+          `Idea: ${idea}\nAlpha argued: ${alphaR1}\nRound 1. Acknowledge Alpha's challenge. Evaluate from an execution lens. Name the single most dangerous real-world constraint. End with a counter-point for Alpha. Max 150 words.`,
+          400
+        );
+
+        // ── Call 3: Alpha Round 2 ────────────────────────
+        setStatus('Alpha going deeper...');
+        alphaR2 = await callAI(SYS_ALPHA,
+          `Idea: ${idea}\nRound 1 — Alpha: ${alphaR1}\nRound 1 — Beta: ${betaR1}\nRound 2. Respond to Beta's execution challenge. Defend or concede and redirect deeper. Go one level deeper than Round 1. End with a direct statement. Max 150 words.`,
+          400
+        );
+
+        // ── Call 4: Beta Round 2 ─────────────────────────
+        setStatus('Beta anchoring to reality...');
+        betaR2 = await callAI(SYS_BETA,
+          `Idea: ${idea}\nRound 1 — Alpha: ${alphaR1} / Beta: ${betaR1}\nAlpha Round 2: ${alphaR2}\nRound 2. Respond with a real-world example or precedent. Reinforce or replace your Round 1 concern. State clearly where you stand. Max 150 words.`,
+          400
+        );
+
+        // ── Call 5: Alpha Round 3 ────────────────────────
+        setStatus('Alpha delivering final verdict...');
+        alphaR3 = await callAI(SYS_ALPHA,
+          `Idea: ${idea}\nR1 Alpha: ${alphaR1} / R1 Beta: ${betaR1}\nR2 Alpha: ${alphaR2} / R2 Beta: ${betaR2}\nFinal round. Deliver your final logical verdict. Acknowledge Beta's strongest point. State what must be true for this idea to be sound. End with exactly one of these on its own line: LOGICALLY SOUND / LOGICALLY FLAWED / FIXABLE WITH CONDITIONS. Max 150 words.`,
+          400
+        );
+
+        // ── Call 6: Beta Round 3 ─────────────────────────
+        setStatus('Beta delivering final verdict...');
+        betaR3 = await callAI(SYS_BETA,
+          `Idea: ${idea}\nR1 Alpha: ${alphaR1} / R1 Beta: ${betaR1}\nR2 Alpha: ${alphaR2} / R2 Beta: ${betaR2}\nAlpha R3: ${alphaR3}\nFinal round. Deliver your final execution verdict. Acknowledge Alpha's strongest point. State what must be true for this idea to be executable. End with exactly one of these on its own line: EXECUTABLE / NOT EXECUTABLE / EXECUTABLE WITH MODIFICATIONS. Max 150 words.`,
+          400
+        );
+
+        // ── Call 7: Judge ─────────────────────────────────
+        setStatus('Judge is deciding...');
+        judgeRaw = await callAI(SYS_JUDGE,
+          `Idea: ${idea}\n\nFull debate:\nAlpha R1: ${alphaR1}\nBeta R1: ${betaR1}\nAlpha R2: ${alphaR2}\nBeta R2: ${betaR2}\nAlpha R3: ${alphaR3}\nBeta R3: ${betaR3}\n\nReturn this exact JSON:\n{\n  "the_idea": "",\n  "debate_winner": "",\n  "debate_winner_reason": "",\n  "idea_score": "",\n  "score_reason": "",\n  "survived": ["", "", ""],\n  "didnt_survive": ["", "", ""],\n  "industrial_potential": "",\n  "best_version": "",\n  "final_call": "GO or MODIFY or ABANDON",\n  "final_call_reason": ""\n}`,
+          1000
+        );
+
+        // ── Parse Judge JSON ──────────────────────────────
+        let judgeData;
+        try {
+          // Strip any stray markdown fences if the model slipped
+          const cleaned = judgeRaw.replace(/```(?:json)?/gi, '').trim();
+          const jsonStart = cleaned.indexOf('{');
+          const jsonEnd = cleaned.lastIndexOf('}');
+          judgeData = JSON.parse(cleaned.slice(jsonStart, jsonEnd + 1));
+        } catch {
+          throw new Error('Judge returned malformed JSON. Please retry.');
+        }
+
+        hideLoading();
+        setGenerating(false);
+        renderResult(idea, judgeData);
+        showResult();
+
+      } catch (err) {
+        hideLoading();
+        setGenerating(false);
+        renderError(err.message || 'unknown failure in the void');
+        showResult();
+      }
+    }
+
+    // ── Render result card ─────────────────────────────────
+    function renderResult(idea, d) {
+      const rawScore = String(d.idea_score || '—').replace(/\s*\/\s*10\s*$/i, '').trim();
+      const score = parseInt(rawScore) || 0;
+      const scoreClass = score >= 7 ? 'score-high' : score >= 4 ? 'score-mid' : 'score-low';
+
+      const fc = (d.final_call || '').toUpperCase().trim();
+      const finalClass = fc === 'GO' ? 'final-go' : fc === 'ABANDON' ? 'final-abandon' : 'final-modify';
+      const finalLabel = fc === 'GO' ? 'GO' : fc === 'ABANDON' ? 'ABANDON' : 'MODIFY';
+
+      const survived = Array.isArray(d.survived) ? d.survived : [];
+      const didntSurv = Array.isArray(d.didnt_survive) ? d.didnt_survive : [];
+
+      const survivedHTML = survived.map(s =>
+        `<li><span class="bullet-icon ok" aria-hidden="true">→</span><span>${esc(s)}</span></li>`
+      ).join('');
+
+      const didntHTML = didntSurv.map(s =>
+        `<li><span class="bullet-icon bad" aria-hidden="true">✗</span><span>${esc(s)}</span></li>`
+      ).join('');
+
+      verdictCard.innerHTML = `
+        <div class="result-row">
+          <p class="row-label">The Idea</p>
+          <p class="row-value">${esc(d.the_idea || idea)}</p>
+        </div>
+        <div class="row-divider"></div>
+
+        <div class="result-row">
+          <p class="row-label">Debate Winner</p>
+          <p class="row-value">
+            <span class="winner-name">${esc(d.debate_winner || '—')}</span>${esc(d.debate_winner_reason || '')}
+          </p>
+        </div>
+        <div class="row-divider"></div>
+
+        <div class="result-row">
+          <p class="row-label">Idea Score</p>
+          <p class="row-value">
+            <span class="score-pill ${scoreClass}">${esc(rawScore)} / 10</span>
+            <span class="score-reason">${esc(d.score_reason || '')}</span>
+          </p>
+        </div>
+        <div class="row-divider"></div>
+
+        <div class="result-row">
+          <p class="row-label">What Survived the Debate</p>
+          <ul class="bullet-list row-value" aria-label="What survived">
+            ${survivedHTML || '<li><span class="bullet-icon ok">→</span><span>—</span></li>'}
+          </ul>
+        </div>
+        <div class="row-divider"></div>
+
+        <div class="result-row">
+          <p class="row-label">What Didn't Survive</p>
+          <ul class="bullet-list row-value" aria-label="What did not survive">
+            ${didntHTML || '<li><span class="bullet-icon bad">✗</span><span>—</span></li>'}
+          </ul>
+        </div>
+        <div class="row-divider"></div>
+
+        <div class="result-row">
+          <p class="row-label">Industrial Potential</p>
+          <p class="row-value">${esc(d.industrial_potential || '—')}</p>
+        </div>
+        <div class="row-divider"></div>
+
+        <div class="result-row">
+          <p class="row-label">The Best Version of This Idea</p>
+          <p class="row-value bright">${esc(d.best_version || '—')}</p>
+        </div>
+        <div class="row-divider"></div>
+
+        <div class="result-row">
+          <p class="row-label">Final Call</p>
+          <div class="row-value">
+            <span class="final-pill ${finalClass}">${finalLabel}</span><br/>
+            <span class="final-reason">${esc(d.final_call_reason || '')}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ── Render error state ─────────────────────────────────
+    function renderError(msg) {
+      verdictCard.innerHTML = `
+        <div class="card-error">
+          <p class="err-jp">✦ Something went wrong</p>
+          <p class="err-sub">an agent failed in the void — try again</p>
+          ${msg ? `<p class="err-sub" style="margin-top:8px;font-size:12px;opacity:0.35;">${esc(msg)}</p>` : ''}
+        </div>
+      `;
+    }
+
+    // ── HTML escape utility ────────────────────────────────
+    function esc(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+  </script>
+
+</body>
+
+</html>
